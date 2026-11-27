@@ -9,8 +9,9 @@ import { z } from 'zod';
  */
 const serverEnvSchema = z
   .object({
-    FOOTBALL_DATA_PROVIDER: z.enum(['api-football', 'mock']).default('mock'),
+    FOOTBALL_DATA_PROVIDER: z.enum(['api-football', 'football-data', 'mock']).default('mock'),
     API_FOOTBALL_KEY: z.string().trim().min(1).optional(),
+    FOOTBALL_DATA_ORG_KEY: z.string().trim().min(1).optional(),
     API_FOOTBALL_BASE_URL: z.url().default('https://v3.football.api-sports.io'),
     API_FOOTBALL_DAILY_LIMIT: z.coerce.number().int().positive().default(100),
     API_FOOTBALL_PER_MINUTE_LIMIT: z.coerce.number().int().positive().default(10),
@@ -24,6 +25,9 @@ const serverEnvSchema = z
   .superRefine((env, ctx) => {
     if (env.FOOTBALL_DATA_PROVIDER === 'api-football' && !env.API_FOOTBALL_KEY) {
       ctx.addIssue({ code: 'custom', path: ['API_FOOTBALL_KEY'], message: 'required when FOOTBALL_DATA_PROVIDER=api-football' });
+    }
+    if (env.FOOTBALL_DATA_PROVIDER === 'football-data' && !env.FOOTBALL_DATA_ORG_KEY) {
+      ctx.addIssue({ code: 'custom', path: ['FOOTBALL_DATA_ORG_KEY'], message: 'required when FOOTBALL_DATA_PROVIDER=football-data' });
     }
     if (env.FOOTBALL_DATA_PROVIDER === 'mock' && env.VERCEL_ENV === 'production') {
       ctx.addIssue({ code: 'custom', path: ['FOOTBALL_DATA_PROVIDER'], message: 'the mock provider cannot be used in production' });

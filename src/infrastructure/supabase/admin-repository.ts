@@ -2,6 +2,7 @@ import 'server-only';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
+import { PRIMARY_PROVIDER } from '@/domain/football/models';
 
 type Client = SupabaseClient<Database>;
 type Tables = Database['public']['Tables'];
@@ -67,7 +68,7 @@ export class SupabaseAdminRepository {
   async createLeague(input: { slug: string; name: string; short_name: string | null; type: Tables['leagues']['Row']['type']; country_name: string | null; external_id: string | null }): Promise<void> {
     const { error } = await this.db.from('leagues').insert({
       ...input,
-      external_provider: input.external_id ? 'api-football' : null,
+      external_provider: input.external_id ? PRIMARY_PROVIDER : null,
       is_active: false,
       display_order: 100,
     });
@@ -180,7 +181,7 @@ export class SupabaseAdminRepository {
     const { data, error } = await this.db
       .from('api_request_usage')
       .select('window_start, request_count')
-      .eq('provider', 'api-football')
+      .eq('provider', PRIMARY_PROVIDER)
       .eq('window_kind', 'day')
       .gte('window_start', since)
       .order('window_start', { ascending: false });

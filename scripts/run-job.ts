@@ -28,8 +28,8 @@ try {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(2);
 }
-if (inActions && env.FOOTBALL_DATA_PROVIDER !== 'api-football') {
-  console.error('Refusing to run scheduled jobs with the mock provider: set FOOTBALL_DATA_PROVIDER=api-football.');
+if (inActions && env.FOOTBALL_DATA_PROVIDER === 'mock') {
+  console.error('Refusing to run scheduled jobs with the mock provider: set FOOTBALL_DATA_PROVIDER=football-data or api-football.');
   process.exit(2);
 }
 

@@ -35,7 +35,7 @@ export default async function AdminLeaguesPage() {
               <Badge variant={league.is_active ? 'default' : 'neutral'}>{league.is_active ? 'Active' : 'Inactive'}</Badge>
               <span className="text-xs font-normal text-muted-foreground">
                 {league.slug} · {league.type.replace('_', ' ')}
-                {league.external_id ? ` · API-Football #${league.external_id}` : ' · no provider id'}
+                {league.external_id ? ` · ${league.external_provider} ${league.external_id}` : ' · no provider id'}
               </span>
             </CardTitle>
           </CardHeader>

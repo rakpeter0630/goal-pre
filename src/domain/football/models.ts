@@ -7,7 +7,10 @@
  */
 
 /** External data providers. Add new members as adapters are implemented. */
-export type ProviderId = 'api-football';
+export type ProviderId = 'api-football' | 'football-data';
+
+/** Provider the seeded leagues are mapped to (see migration 20261127000011). Admin views report its usage. */
+export const PRIMARY_PROVIDER: ProviderId = 'football-data';
 
 /** Mirrors the `fixture_status` enum in the database. */
 export type FixtureStatus =

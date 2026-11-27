@@ -17,6 +17,8 @@ import { SupabaseCache } from '@/infrastructure/cache/supabase-cache';
 import { createConsoleLogger } from '@/infrastructure/logging/console-logger';
 import { ApiFootballClient } from '@/infrastructure/providers/api-football/client';
 import { ApiFootballProvider } from '@/infrastructure/providers/api-football/provider';
+import { FootballDataClient } from '@/infrastructure/providers/football-data/client';
+import { FootballDataOrgProvider } from '@/infrastructure/providers/football-data/provider';
 import { MockFootballDataProvider } from '@/infrastructure/providers/mock/mock-provider';
 import { SupabaseRequestBudget } from '@/infrastructure/rate-limit/supabase-request-budget';
 import { SupabaseFootballDataRepository } from '@/infrastructure/supabase/football-data-repository';
@@ -39,6 +41,25 @@ export function createFootballDataProvider(
     return new MockFootballDataProvider({ logger });
   }
 
+  // The daily and per-minute limits apply to whichever provider is configured.
+  const budget = new SupabaseRequestBudget(db, {
+    dailyLimit: env.API_FOOTBALL_DAILY_LIMIT,
+    perMinuteLimit: env.API_FOOTBALL_PER_MINUTE_LIMIT,
+  });
+
+  if (env.FOOTBALL_DATA_PROVIDER === 'football-data') {
+    const apiKey = env.FOOTBALL_DATA_ORG_KEY;
+    if (!apiKey) throw new Error('FOOTBALL_DATA_ORG_KEY is not configured');
+    const client = new FootballDataClient({
+      apiKey,
+      timeoutMs: env.API_FOOTBALL_TIMEOUT_MS,
+      cache: new LayeredCache(new MemoryCache(), new SupabaseCache(db, 'football-data'), 60, logger),
+      budget,
+      logger,
+    });
+    return new FootballDataOrgProvider({ client });
+  }
+
   const apiKey = env.API_FOOTBALL_KEY;
   if (!apiKey) throw new Error('API_FOOTBALL_KEY is not configured');
 
@@ -47,10 +68,7 @@ export function createFootballDataProvider(
     baseUrl: env.API_FOOTBALL_BASE_URL,
     timeoutMs: env.API_FOOTBALL_TIMEOUT_MS,
     cache: new LayeredCache(new MemoryCache(), new SupabaseCache(db, 'api-football'), 60, logger),
-    budget: new SupabaseRequestBudget(db, {
-      dailyLimit: env.API_FOOTBALL_DAILY_LIMIT,
-      perMinuteLimit: env.API_FOOTBALL_PER_MINUTE_LIMIT,
-    }),
+    budget,
     logger,
   });
   return new ApiFootballProvider({ client });

@@ -1,6 +1,6 @@
 # Scheduled football sync and prediction jobs (see docs/OPERATIONS.md).
 # Needs the `production` environment with secrets SUPABASE_URL,
-# SUPABASE_SERVICE_ROLE_KEY and API_FOOTBALL_KEY.
+# SUPABASE_SERVICE_ROLE_KEY and FOOTBALL_DATA_ORG_KEY (football-data.org free tier).
 name: Scheduled sync
 
 on:
@@ -23,6 +23,10 @@ on:
           - sync-match-details
           - reconcile-predictions
           - generate-predictions
+      days_back:
+        description: "sync-fixtures only: days of past results to load (e.g. 120 for the first run)"
+        required: false
+        default: ""
 
 concurrency:
   group: scheduled-sync-${{ github.event.schedule || inputs.job }}
@@ -37,10 +41,10 @@ jobs:
     environment: production
     timeout-minutes: 30
     env:
-      FOOTBALL_DATA_PROVIDER: api-football
+      FOOTBALL_DATA_PROVIDER: football-data
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
       API_FOOTBALL_DAILY_LIMIT: ${{ vars.API_FOOTBALL_DAILY_LIMIT || '100' }}
       API_FOOTBALL_PER_MINUTE_LIMIT: ${{ vars.API_FOOTBALL_PER_MINUTE_LIMIT || '10' }}
     steps:
@@ -73,9 +77,12 @@ jobs:
       - name: Run
         env:
           JOBS: ${{ steps.pick.outputs.jobs }}
+          DAYS_BACK: ${{ inputs.days_back }}
         run: |
           for job in $JOBS; do
+            args=()
+            if [ "$job" = sync-fixtures ] && [[ "$DAYS_BACK" =~ ^[0-9]+$ ]]; then args+=("--daysBack=$DAYS_BACK"); fi
             echo "::group::$job"
-            npm run --silent job -- "$job"
+            npm run --silent job -- "$job" "${args[@]}"
             echo "::endgroup::"
           done

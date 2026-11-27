@@ -45,7 +45,7 @@ export async function runJobAction(_prev: ActionState, form: FormData): Promise<
     return {
       ok: false,
       message:
-        'Running jobs from the dashboard needs SUPABASE_SERVICE_ROLE_KEY, API_FOOTBALL_KEY and FOOTBALL_DATA_PROVIDER=api-football in the Vercel project. ' +
+        'Running jobs from the dashboard needs SUPABASE_SERVICE_ROLE_KEY, FOOTBALL_DATA_ORG_KEY and FOOTBALL_DATA_PROVIDER=football-data in the Vercel project. ' +
         'Scheduled jobs run in GitHub Actions regardless (Actions → Scheduled sync → Run workflow).',
     };
   }
@@ -96,7 +96,7 @@ const leagueCreate = z.object({
   shortName: z.string().trim().max(40).optional(),
   type: z.enum(['domestic_league', 'domestic_cup', 'continental', 'international']),
   countryName: z.string().trim().max(80).optional(),
-  externalId: z.string().trim().regex(/^\d+$/, 'API-Football league id must be numeric').optional().or(z.literal('')),
+  externalId: z.string().trim().regex(/^[A-Z0-9]{2,6}$/, 'Use the football-data.org competition code, e.g. DED').optional().or(z.literal('')),
 });
 
 export async function createLeagueAction(_prev: ActionState, form: FormData): Promise<ActionState> {

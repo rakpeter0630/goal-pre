@@ -6,6 +6,7 @@
  */
 import type { AdminReadTables, FixtureRecord, HistoryRecord, PredictionRecord, ReadTables, ResultRecord, TeamRecord, LeagueRecord, TeamStatsRecord } from '@/application/ports/read-tables';
 import type { Outcome } from '@/domain/predictions/engine/types';
+import { PRIMARY_PROVIDER } from '@/domain/football/models';
 import { calibrationBuckets } from '@/domain/predictions/evaluation/metrics';
 import { parseAnalysis } from './analysis';
 import type {
@@ -552,7 +553,7 @@ export async function getAdminDashboard(
 ): Promise<AdminDashboardView> {
   const [syncLogs, apiRequestsToday, upcomingRecords] = await Promise.all([
     admin.syncLogs(30),
-    admin.apiRequestsToday('api-football'),
+    admin.apiRequestsToday(PRIMARY_PROVIDER),
     t.fixtures({ from: options.now.toISOString(), to: new Date(options.now.getTime() + 7 * DAY_MS).toISOString(), statuses: ['scheduled'], order: 'asc', limit: 300 }),
   ]);
   const upcoming = await buildFixtureViews(t, upcomingRecords, { withForm: false, now: options.now });

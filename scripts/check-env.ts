@@ -43,7 +43,7 @@ try {
     );
   } else {
     const env = parseServerEnv(process.env);
-    if (env.FOOTBALL_DATA_PROVIDER !== 'api-football') problems.push('FOOTBALL_DATA_PROVIDER must be api-football for scheduled jobs');
+    if (env.FOOTBALL_DATA_PROVIDER === 'mock') problems.push('FOOTBALL_DATA_PROVIDER must be football-data or api-football for scheduled jobs');
   }
 } catch (error) {
   problems.push(error instanceof Error ? error.message : String(error));

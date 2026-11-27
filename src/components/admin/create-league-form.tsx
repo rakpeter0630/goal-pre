@@ -37,8 +37,8 @@ export function CreateLeagueForm() {
         <Input id="countryName" name="countryName" placeholder="Netherlands" />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="externalId">API-Football league id</Label>
-        <Input id="externalId" name="externalId" inputMode="numeric" placeholder="88" />
+        <Label htmlFor="externalId">football-data.org competition code</Label>
+        <Input id="externalId" name="externalId" autoCapitalize="characters" placeholder="DED" />
       </div>
       <div className="sm:col-span-2 lg:col-span-3">
         <Button type="submit" disabled={pending}>{pending ? 'Creating…' : 'Create league'}</Button>
