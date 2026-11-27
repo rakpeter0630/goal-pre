@@ -17,7 +17,8 @@ const serverEnvSchema = z
     API_FOOTBALL_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
     NEXT_PUBLIC_SUPABASE_URL: z.url(),
     SUPABASE_SERVICE_ROLE_KEY: z.string().trim().min(1),
-    CRON_SECRET: z.string().min(16, 'CRON_SECRET must be at least 16 characters'),
+    // Only needed by the optional HTTP cron endpoint; GitHub Actions jobs do not use it.
+    CRON_SECRET: z.string().min(16, 'CRON_SECRET must be at least 16 characters').optional(),
     VERCEL_ENV: z.enum(['production', 'preview', 'development']).optional(),
   })
   .superRefine((env, ctx) => {

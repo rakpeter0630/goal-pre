@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20.9"
+    "node": "22.x"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -14,7 +14,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "dev:fixtures": "GOALPREDICT_DATA_SOURCE=fixtures next dev"
+    "dev:fixtures": "GOALPREDICT_DATA_SOURCE=fixtures next dev",
+    "job": "tsx --conditions=react-server scripts/run-job.ts",
+    "lint": "eslint . --max-warnings=0",
+    "check:env": "tsx --conditions=react-server scripts/check-env.ts",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "verify:deployment": "node scripts/verify-deployment.mjs",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run check:secrets",
+    "job:local": "tsx --env-file=.env.local --conditions=react-server scripts/run-job.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -36,9 +43,11 @@
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   }
 }

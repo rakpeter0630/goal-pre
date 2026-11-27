@@ -1,9 +1,3 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [
-    { "path": "/api/cron/football-sync?job=sync-leagues", "schedule": "0 3 * * *" },
-    { "path": "/api/cron/football-sync?job=sync-teams", "schedule": "15 3 * * 1" },
-    { "path": "/api/cron/football-sync?job=sync-fixtures", "schedule": "0 */6 * * *" },
-    { "path": "/api/cron/football-sync?job=sync-match-details", "schedule": "30 */6 * * *" }
-  ]
+  "$schema": "https://openapi.vercel.sh/vercel.json"
 }

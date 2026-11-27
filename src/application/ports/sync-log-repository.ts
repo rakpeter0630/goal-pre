@@ -1,10 +1,9 @@
-import type { ProviderId } from '@/domain/football/models';
-
 export type SyncTrigger = 'cron' | 'admin' | 'system';
 export type SyncOutcomeStatus = 'success' | 'partial' | 'failed';
 
 export interface SyncRunStart {
-  readonly provider: ProviderId;
+  /** Provider id (e.g. `api-football`) or `goalpredict` for internal jobs. */
+  readonly provider: string;
   readonly jobName: string;
   readonly triggeredBy: SyncTrigger;
   readonly triggeredByUserId: string | null;

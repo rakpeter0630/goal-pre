@@ -1,7 +1,13 @@
 import 'server-only';
 
+import { randomUUID } from 'node:crypto';
+import { JobRunner } from '@/application/jobs/job-runner';
+import { IssuePrediction } from '@/application/predictions/issue-prediction';
+import { PredictionJobs } from '@/application/predictions/prediction-jobs';
+import { SupabasePredictionJobsRepository, SupabaseJobLock } from '@/infrastructure/supabase/prediction-jobs-repository';
+import { SupabaseMatchHistoryRepository, SupabasePredictionRepository } from '@/infrastructure/supabase/prediction-repositories';
 import { FootballSyncService } from '@/application/ingestion/football-sync-service';
-import { SyncRunner } from '@/application/ingestion/sync-runner';
+import { INTERNAL_SOURCE, SyncRunner } from '@/application/ingestion/sync-runner';
 import type { FootballDataProvider } from '@/application/ports/football-data-provider';
 import type { Logger } from '@/application/ports/logger';
 import { getServerEnv, type ServerEnv } from '@/config/env.server';
@@ -60,4 +66,27 @@ export function createFootballSyncService(env: ServerEnv = getServerEnv()): Foot
     repository: new SupabaseFootballDataRepository(db),
     runner: new SyncRunner(new SupabaseSyncLogRepository(db), provider, logger),
   });
+}
+
+/**
+ * Every background job (provider syncs + prediction jobs) behind one lock-aware runner.
+ * Used by the GitHub Actions job script and the admin dashboard.
+ */
+export function createJobRunner(env: ServerEnv = getServerEnv(), holderPrefix = 'app'): JobRunner {
+  const logger = createConsoleLogger('info', { module: 'jobs' });
+  const db = createServiceSupabaseClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  const provider = createFootballDataProvider(env, db, logger);
+  const logs = new SupabaseSyncLogRepository(db);
+
+  const sync = new FootballSyncService({
+    provider,
+    repository: new SupabaseFootballDataRepository(db),
+    runner: new SyncRunner(logs, provider, logger),
+  });
+  const predictions = new PredictionJobs({
+    repository: new SupabasePredictionJobsRepository(db),
+    issuer: new IssuePrediction({ history: new SupabaseMatchHistoryRepository(db), predictions: new SupabasePredictionRepository(db) }),
+    runner: new SyncRunner(logs, INTERNAL_SOURCE, logger),
+  });
+  return new JobRunner({ sync, predictions, lock: new SupabaseJobLock(db), holder: `${holderPrefix}:${randomUUID()}` });
 }

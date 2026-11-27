@@ -36,7 +36,7 @@ import {
   standingsItemSchema,
   statisticsItemSchema,
   teamItemSchema,
-  teamRefSchema,
+  type teamRefSchema,
   type RawFixtureItem,
   type RawScore,
   type RawStandingRecord,

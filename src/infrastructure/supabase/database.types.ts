@@ -37,6 +37,9 @@ export type LeagueRow = {
   logo_url: string | null;
   display_order: number;
   is_active: boolean;
+  auto_publish_fixtures: boolean;
+  country_code: string | null;
+  tier: number | null;
   external_provider: string | null;
   external_id: string | null;
   created_at: Timestamp;
@@ -118,6 +121,7 @@ export type FixtureRow = {
   updated_at: Timestamp;
 };
 export type FixtureInsert = {
+  is_published?: boolean;
   league_id: string;
   season_id: string;
   home_team_id: string;
@@ -331,6 +335,15 @@ export type ProfileRow = {
   updated_at: Timestamp;
 };
 
+export type JobLockRow = {
+  job_name: string;
+  holder: string;
+  acquired_at: Timestamp;
+  locked_until: Timestamp;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+};
+
 export type ApiRequestUsageRow = {
   provider: string;
   window_kind: 'day' | 'minute';
@@ -355,12 +368,21 @@ export type Database = {
       prediction_scores: Table<PredictionScoreRow, PredictionScoreInsert>;
       prediction_results: Table<PredictionResultRow, Omit<PredictionResultRow, 'id' | 'actual_outcome' | 'outcome_correct' | 'exact_score_correct' | 'created_at' | 'updated_at'>>;
       profiles: Table<ProfileRow, Pick<ProfileRow, 'id'> & Partial<ProfileRow>>;
+      job_locks: Table<JobLockRow, Pick<JobLockRow, 'job_name' | 'holder' | 'locked_until'>>;
       api_request_usage: Table<ApiRequestUsageRow, Omit<ApiRequestUsageRow, 'created_at' | 'updated_at'>>;
     };
     Views: {
       public_prediction_history: { Row: PredictionHistoryViewRow; Relationships: [] };
     };
     Functions: {
+      acquire_job_lock: {
+        Args: { p_job_name: string; p_holder: string; p_ttl_seconds: number };
+        Returns: boolean;
+      };
+      release_job_lock: {
+        Args: { p_job_name: string; p_holder: string };
+        Returns: undefined;
+      };
       publish_prediction: {
         Args: { p_prediction_id: string };
         Returns: PredictionRow;

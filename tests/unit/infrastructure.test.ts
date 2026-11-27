@@ -69,7 +69,8 @@ describe('team slugs', () => {
 });
 
 describe('parseServerEnv', () => {
-  const base = { NEXT_PUBLIC_SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service-secret-value', CRON_SECRET: 'a-long-cron-secret-value' };
+  // Dummy values for schema validation only. check-secrets: allow
+  const base = { NEXT_PUBLIC_SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service-secret-value', CRON_SECRET: 'a-long-cron-secret-value' }; // check-secrets: allow
 
   it('defaults to the mock provider with a 100/day limit', () => {
     expect(parseServerEnv(base)).toMatchObject({ FOOTBALL_DATA_PROVIDER: 'mock', API_FOOTBALL_DAILY_LIMIT: 100, API_FOOTBALL_PER_MINUTE_LIMIT: 10 });

@@ -146,6 +146,7 @@ export interface AccuracyTotals {
 export interface AccuracyView {
   readonly totals: AccuracyTotals;
   readonly byLeague: readonly (AccuracyTotals & { readonly league: LeagueView })[];
+  readonly byModelVersion: readonly (AccuracyTotals & { readonly modelVersion: string })[];
   readonly trend: readonly { readonly weekStart: string; readonly evaluated: number; readonly outcomeAccuracy: number; readonly brier: number }[];
   readonly calibration: readonly CalibrationBucket[];
   readonly truncated: boolean;

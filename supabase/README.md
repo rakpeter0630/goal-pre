@@ -38,7 +38,7 @@ psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/tests
 # 4. Deploy to your hosted project
 supabase login
 supabase link --project-ref <your-project-ref>
-supabase db push              # applies only migrations not yet applied remotely
+supabase db push --remote --yes  # CLI 3.x: plain `db push` targets the LOCAL database
 # Optional, the first time only: load the league catalogue
 psql "<connection string from Dashboard → Connect>" -f supabase/seed.sql
 

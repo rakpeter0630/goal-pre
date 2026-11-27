@@ -264,7 +264,7 @@ export const ACCURACY_ROW_LIMIT = 5000;
 export async function getAccuracy(t: ReadTables, query: { readonly leagueSlug?: string } = {}): Promise<AccuracyView> {
   const leagueId = await leagueIdForSlug(t, query.leagueSlug);
   if (leagueId === null) {
-    return { totals: accuracyTotals([]), byLeague: [], trend: [], calibration: calibrationBuckets([]), truncated: false };
+    return { totals: accuracyTotals([]), byLeague: [], byModelVersion: [], trend: [], calibration: calibrationBuckets([]), truncated: false };
   }
   const { rows, total } = await t.predictionHistory({ ...(leagueId ? { leagueId } : {}), limit: ACCURACY_ROW_LIMIT, offset: 0 });
 
@@ -287,9 +287,14 @@ export async function getAccuracy(t: ReadTables, query: { readonly leagueSlug?: 
       brier: mean(list.map((r) => r.brier)) ?? 0,
     }));
 
+  const versions = new Map<string, HistoryRecord[]>();
+  for (const r of rows) versions.set(r.modelVersion, [...(versions.get(r.modelVersion) ?? []), r]);
+  const byModelVersion = [...versions.entries()].map(([modelVersion, list]) => ({ modelVersion, ...accuracyTotals(list) })).sort((a, b) => b.evaluated - a.evaluated);
+
   return {
     totals: accuracyTotals(rows),
     byLeague: byLeague.sort((a, b) => b.evaluated - a.evaluated),
+    byModelVersion,
     trend,
     calibration: calibrationBuckets(rows.map((r) => ({ probabilities: { home: r.probHome, draw: r.probDraw, away: r.probAway }, actual: r.actualOutcome }))),
     truncated: total > rows.length,

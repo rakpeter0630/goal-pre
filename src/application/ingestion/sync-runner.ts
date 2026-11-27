@@ -1,11 +1,28 @@
 import { isProviderError } from '@/application/errors/provider-error';
-import type { FootballDataProvider, SkippedRecord } from '@/application/ports/football-data-provider';
+import type { ProviderMetricsSnapshot, SkippedRecord } from '@/application/ports/football-data-provider';
 import type { UpsertCounts } from '@/application/ports/football-data-repository';
 import type { Logger } from '@/application/ports/logger';
 import { silentLogger } from '@/application/ports/logger';
 import type { SyncLogRepository, SyncOutcomeStatus, SyncTrigger } from '@/application/ports/sync-log-repository';
 
 const MAX_RECORDED_ISSUES = 25;
+
+/** Whatever a job draws data from: a football provider, or the app itself for internal jobs. */
+export interface JobSource {
+  readonly id: string;
+  metrics(): ProviderMetricsSnapshot;
+}
+
+/** Source for jobs that make no external requests (predictions, reconciliation). */
+export const INTERNAL_SOURCE: JobSource = {
+  id: 'goalpredict',
+  metrics: () => ({ requests: 0, cacheHits: 0, quotaRemaining: null }),
+};
+
+export interface SyncTriggerInfoLike {
+  readonly triggeredBy: SyncTrigger;
+  readonly triggeredByUserId?: string | null;
+}
 
 export interface SyncJobSpec {
   readonly jobName: string;
@@ -84,7 +101,7 @@ export interface SyncRunReport {
 export class SyncRunner {
   constructor(
     private readonly logs: SyncLogRepository,
-    private readonly provider: FootballDataProvider,
+    private readonly provider: JobSource,
     private readonly logger: Logger = silentLogger,
     private readonly clock: () => Date = () => new Date(),
   ) {}

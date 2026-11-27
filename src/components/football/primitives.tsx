@@ -17,6 +17,9 @@ export function TeamCrest({ team, size = 'md', className }: { team: Pick<TeamVie
     .join('')
     .toUpperCase();
   if (team.logoUrl) {
+    // Plain <img> on purpose: tiny decorative logos from external provider domains. next/image would need
+    // every logo host allow-listed and would spend the Vercel Hobby image-optimisation quota.
+    // eslint-disable-next-line @next/next/no-img-element
     return <img src={team.logoUrl} alt="" aria-hidden loading="lazy" referrerPolicy="no-referrer" className={cn('shrink-0 rounded-full bg-elevated object-contain p-0.5', SIZES[size], className)} />;
   }
   return (
@@ -109,10 +112,8 @@ export function ProbabilityBar({
   );
 }
 
-/** Expected goals for both sides as two bars on one shared scale. */
-export function XgComparison({ home, away, homeLabel, awayLabel }: { home: number; away: number; homeLabel: string; awayLabel: string }) {
-  const max = Math.max(home, away, 0.5);
-  const Row = ({ label, value, tone }: { label: string; value: number; tone: string }) => (
+function XgRow({ label, value, tone, max }: { label: string; value: number; tone: string; max: number }) {
+  return (
     <div className="grid grid-cols-[minmax(0,7rem)_1fr_2.5rem] items-center gap-2 text-sm">
       <span className="truncate text-muted-foreground">{label}</span>
       <span className="h-2 rounded-full bg-muted">
@@ -121,10 +122,15 @@ export function XgComparison({ home, away, homeLabel, awayLabel }: { home: numbe
       <span className="text-right font-semibold tabular-nums">{decimal(value)}</span>
     </div>
   );
+}
+
+/** Expected goals for both sides as two bars on one shared scale. */
+export function XgComparison({ home, away, homeLabel, awayLabel }: { home: number; away: number; homeLabel: string; awayLabel: string }) {
+  const max = Math.max(home, away, 0.5);
   return (
     <div className="space-y-2" role="group" aria-label={`Expected goals: ${homeLabel} ${decimal(home)}, ${awayLabel} ${decimal(away)}`}>
-      <Row label={homeLabel} value={home} tone="bg-home" />
-      <Row label={awayLabel} value={away} tone="bg-away" />
+      <XgRow label={homeLabel} value={home} tone="bg-home" max={max} />
+      <XgRow label={awayLabel} value={away} tone="bg-away" max={max} />
     </div>
   );
 }
