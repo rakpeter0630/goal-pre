@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env files
+.env
+.env*.local
+
+# vercel
+.vercel/
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# local copy of the project, not part of this repo
+docs/goal-pre/
+
+# supabase cli
+supabase/.temp/
