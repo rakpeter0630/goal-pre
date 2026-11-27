@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+/*
+ * GoalPredict design tokens: dark navy/charcoal surfaces, green accent.
+ * Outcome colours (home / draw / away) were checked with the dataviz palette
+ * validator on the card surface #111a2b: lightness band, chroma, colour-vision
+ * separation and ≥ 3:1 contrast. They always appear with text labels, never alone.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: #0a1020;
+  --color-foreground: #e7ecf5;
+  --color-card: #111a2b;
+  --color-card-foreground: #e7ecf5;
+  --color-elevated: #16213a;
+  --color-charcoal: #1b2230;
+  --color-border: #24304a;
+  --color-input: #2a3753;
+  --color-muted: #1a2438;
+  --color-muted-foreground: #9aa7bd;
+
+  --color-primary: #22c55e;
+  --color-primary-foreground: #04230f;
+  --color-ring: #4ade80;
+  --color-destructive: #ef4444;
+  --color-warning: #f59e0b;
+  --color-info: #38bdf8;
+
+  --color-home: #16a34a;
+  --color-draw: #64748b;
+  --color-away: #3b82f6;
+
+  --radius-card: 0.875rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    background-image:
+      radial-gradient(1200px 600px at 10% -10%, rgb(34 197 94 / 0.07), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgb(59 130 246 / 0.06), transparent 60%);
+    background-attachment: fixed;
+    color: var(--color-foreground);
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: rgb(34 197 94 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .probability-segment {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}
