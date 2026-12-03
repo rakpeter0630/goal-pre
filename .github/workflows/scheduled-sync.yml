@@ -48,8 +48,8 @@ jobs:
       API_FOOTBALL_DAILY_LIMIT: ${{ vars.API_FOOTBALL_DAILY_LIMIT || '100' }}
       API_FOOTBALL_PER_MINUTE_LIMIT: ${{ vars.API_FOOTBALL_PER_MINUTE_LIMIT || '10' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
